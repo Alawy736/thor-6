@@ -5,10 +5,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: unzip -o 'thor-clean*.zip' -d project
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14' }
       - run: gradle build --no-daemon
+        working-directory: project
       - uses: actions/upload-artifact@v4
-        with: { name: ninerealms-jar, path: build/libs/*.jar }
+        with: { name: ninerealms-jar, path: project/build/libs/*.jar }
