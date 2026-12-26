@@ -30,8 +30,8 @@ import net.neoforged.neoforge.common.NeoForge;
 final class Effects {
     static final net.minecraft.client.KeyMapping ZOOM = new net.minecraft.client.KeyMapping(
             "key.ninerealms.zoom", org.lwjgl.glfw.GLFW.GLFW_KEY_Z, "key.categories.ninerealms");
-    static int zoom = 1;
-    private static float shake, distance = 5f;
+    static int zoom = 0;
+    private static float shake, distance = 3f;
     private static int lastStorm;
     private static float aim;
     private static ClientLevel stormLevel;
@@ -137,9 +137,9 @@ final class Effects {
 
     private static void distance(CalculateDetachedCameraDistanceEvent event) {
         if (!shoulderView()) return;
-        float base = zoom == 0 ? 3.5f : zoom == 1 ? 5f : 7f;
+        float base = zoom == 0 ? 3f : zoom == 1 ? 4.5f : 6.5f;
         distance += (base - distance) * 0.12f;                 // smooth zoom
-        event.setDistance(distance + (2.4f - distance) * aim);
+        event.setDistance(distance + (2.2f - distance) * aim);
     }
 
     private static void shoulder(ViewportEvent.ComputeCameraAngles event) {
@@ -148,7 +148,7 @@ final class Effects {
             event.setPitch(event.getPitch() + (float) Math.sin(t * 2.7) * shake * 1.5f);
             event.setYaw(event.getYaw() + (float) Math.cos(t * 3.3) * shake);
         }
-        if (shoulderView()) event.getCamera().move(0f, 0.35f - 0.15f * aim, -(0.8f + 0.25f * aim) * (Settings.side + (1f - Settings.side) * aim));
+        if (shoulderView()) event.getCamera().move(0f, 0.5f - 0.2f * aim, -(0.8f + 0.25f * aim) * (Settings.side + (1f - Settings.side) * aim));
     }
 
     private static void crosshair(RenderGuiLayerEvent.Pre event) {

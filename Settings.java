@@ -8,7 +8,7 @@ import net.neoforged.fml.loading.FMLPaths;
 /** Client options, kept in config/ninerealms.properties. */
 final class Settings {
     static boolean shake = true, dark = true;
-    static float side = -1f;
+    static float side = 1f;
 
     private static Path file() { return FMLPaths.CONFIGDIR.get().resolve("ninerealms.properties"); }
 
@@ -19,8 +19,8 @@ final class Settings {
             p.load(in);
             shake = Boolean.parseBoolean(p.getProperty("shake", "true"));
             dark = Boolean.parseBoolean(p.getProperty("dark", "true"));
-            side = "right".equals(p.getProperty("shoulder")) ? 1f : -1f;
-            Effects.zoom = Math.floorMod(Integer.parseInt(p.getProperty("zoom", "1")), 3);
+            side = "left".equals(p.getProperty("view_side")) ? -1f : 1f;
+            Effects.zoom = Math.floorMod(Integer.parseInt(p.getProperty("view_zoom", "0")), 3);
         } catch (IOException | NumberFormatException ignored) {
             // a broken file just means defaults
         }
@@ -30,8 +30,8 @@ final class Settings {
         Properties p = new Properties();
         p.setProperty("shake", String.valueOf(shake));
         p.setProperty("dark", String.valueOf(dark));
-        p.setProperty("shoulder", side < 0 ? "left" : "right");
-        p.setProperty("zoom", String.valueOf(Effects.zoom));
+        p.setProperty("view_side", side < 0 ? "left" : "right");
+        p.setProperty("view_zoom", String.valueOf(Effects.zoom));
         try (Writer out = Files.newBufferedWriter(file())) {
             p.store(out, null);
         } catch (IOException ignored) {

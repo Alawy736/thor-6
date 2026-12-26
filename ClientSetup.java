@@ -24,7 +24,7 @@ public final class ClientSetup {
         key("ultimate", GLFW.GLFW_KEY_C), key("shield", GLFW.GLFW_KEY_B)
     };
     private static CameraType previous;
-    private static boolean wasThor;
+    private static boolean wasThor, held3, held4;
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.ninerealms." + name, code, "key.categories.ninerealms");
@@ -71,6 +71,15 @@ public final class ClientSetup {
         while (Effects.ZOOM.consumeClick()) { Effects.zoom = (Effects.zoom + 1) % 3; Settings.save(); }
         // game HUD: two weapon slots
         if (hudActive(mc) && !mc.player.isCreative() && mc.player.getInventory().selected > 1) mc.player.getInventory().selected = 0;
+        // keys 3 and 4 cast the two abilities
+        boolean three = mc.screen == null && mc.options.keyHotbarSlots[2].isDown();
+        boolean four = mc.screen == null && mc.options.keyHotbarSlots[3].isDown();
+        if (hudActive(mc) && !mc.player.isCreative()) {
+            if (three && !held3) PacketDistributor.sendToServer(new Network.Action(Powers.STRIKE));
+            if (four && !held4) PacketDistributor.sendToServer(new Network.Action(Powers.NOVA));
+        }
+        held3 = three;
+        held4 = four;
     }
 
     private static boolean hudActive(Minecraft mc) {

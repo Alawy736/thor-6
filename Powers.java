@@ -40,6 +40,16 @@ public final class Powers {
     public static void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var data = p.getPersistentData();
+        if (isThor(p)) {
+            // hunger drains at 20% of the normal rate
+            float now = p.getFoodData().getExhaustionLevel(), last = data.getFloat("nr_exh");
+            if (now > last) p.getFoodData().setExhaustion(now = last + (now - last) * 0.2f);
+            data.putFloat("nr_exh", now);
+            if (!p.isCreative() && p.tickCount % 5 == 0 && p.containerMenu == p.inventoryMenu) {
+                pin(p, NineRealms.MJOLNIR.get(), 0);
+                pin(p, NineRealms.STORMFANG.get(), 1);
+            }
+        }
         if (data.getBoolean(FLY)) {
             boolean drained = p.getAbilities().flying && p.tickCount % 10 == 0 && !spend(p, 1);
             if (!isThor(p) || drained) stopFlight(p);
@@ -48,6 +58,20 @@ public final class Powers {
         if (!flying && p.tickCount % 5 == 0 && energy(p) < 100) data.putInt(ENERGY, energy(p) + 1);
         if (p.tickCount % 20 == 0) Progress.sync(p);
         if (p.tickCount % 5 == 0) PacketDistributor.sendToPlayer(p, new Network.Energy(energy(p)));
+    }
+
+    /** Keeps a weapon in its own slot by swapping, never creating or destroying items. */
+    private static void pin(ServerPlayer p, net.minecraft.world.item.Item weapon, int slot) {
+        var inv = p.getInventory();
+        if (inv.getItem(slot).is(weapon)) return;
+        for (int i = 0; i < inv.items.size(); i++) {
+            if (i != slot && inv.items.get(i).is(weapon)) {
+                var moved = inv.items.get(i);
+                inv.items.set(i, inv.items.get(slot));
+                inv.items.set(slot, moved);
+                return;
+            }
+        }
     }
 
     private static void stopFlight(ServerPlayer p) {

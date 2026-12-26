@@ -1,6 +1,7 @@
 package dev.ninerealms.client;
 
 import dev.ninerealms.Network;
+import dev.ninerealms.NineRealms;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
@@ -13,19 +14,30 @@ final class ThorHud {
         var p = mc.player;
         int w = g.guiWidth(), h = g.guiHeight();
         var inv = p.getInventory();
-        int x0 = w / 2 - 43, y = h - 32;
+        int x0 = w / 2 - 58, y = h - 32;
         g.fill(x0 - 30, y + 13, x0 - 3, y + 14, LINE);
-        g.fill(x0 + 89, y + 13, x0 + 116, y + 14, LINE);
-        for (int i = 0; i < 3; i++) {
+        g.fill(x0 + 119, y + 13, x0 + 146, y + 14, LINE);
+        var weapons = new net.minecraft.world.item.Item[] {NineRealms.MJOLNIR.get(), NineRealms.STORMFANG.get()};
+        boolean mastered = Network.clientXp >= 200;            // nova opens at level 3
+        for (int i = 0; i < 4; i++) {
             int x = x0 + i * 30;
-            boolean lit = i < 2 ? inv.selected == i : Network.clientEnergy >= 25;
+            boolean lit = i < 2 ? inv.selected == i
+                    : i == 2 ? Network.clientEnergy >= 25 : mastered && Network.clientEnergy >= 40;
             frame(g, x, y, 26, 26, lit ? BLUE : LINE);
             if (i < 2) {
                 ItemStack s = inv.items.get(i);
-                g.renderItem(s, x + 5, y + 5);
-                g.renderItemDecorations(mc.font, s, x + 5, y + 5);
+                if (s.is(weapons[i])) {
+                    g.renderItem(s, x + 5, y + 5);
+                } else {                                        // thrown or missing: dimmed icon
+                    g.renderItem(new ItemStack(weapons[i]), x + 5, y + 5);
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 300);
+                    g.fill(x + 1, y + 1, x + 25, y + 25, 0xB0080B14);
+                    g.pose().popPose();
+                }
             } else {
-                g.drawString(mc.font, "G", x + 11, y + 9, lit ? 0xFF9FD2FF : LINE);
+                g.drawCenteredString(mc.font, i == 2 ? "⚡" : "✦", x + 13, y + 6, lit ? 0xFF9FD2FF : LINE);
+                g.drawCenteredString(mc.font, i == 2 ? "3" : "4", x + 13, y + 16, TEXT);
             }
         }
         float hp = p.getHealth() / p.getMaxHealth();
